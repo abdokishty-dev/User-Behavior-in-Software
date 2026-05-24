@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سلوك المستخدم في البرامج | User Behavior in Software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:        #0a0a0f;
+  --paper:      #f8f6f0;
+  --cream:      #f0ede4;
+  --gold:       #c8a84b;
+  --gold-light: #e8c96a;
+  --rust:       #c0432a;
+  --teal:       #1a6e72;
+  --teal-light: #2a9ea4;
+  --muted:      #6b6558;
+  --border:     #d4cfc4;
+  --code-bg:    #12121a;
+  --code-text:  #a8e6cf;
+  --accent:     #1a3a5c;
+  --tag-bg:     #e8e0d0;
+  --font-ar:    'Cairo', sans-serif;
+  --font-mono:  'IBM Plex Mono', monospace;
+  --font-en:    'Playfair Display', serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ar);
+  font-size: 16px;
+  line-height: 1.9;
+  overflow-x: hidden;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+  padding: 10px 20px;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  font-family: var(--font-mono);
+  color: var(--gold);
+}
+
+/* ===== HEADER ===== */
+header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 70px 40px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 59px,
+      rgba(200,168,75,0.07) 59px,
+      rgba(200,168,75,0.07) 60px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 59px,
+      rgba(200,168,75,0.05) 59px,
+      rgba(200,168,75,0.05) 60px
+    );
+  pointer-events: none;
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.research-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(200,168,75,0.15);
+  border: 1px solid rgba(200,168,75,0.4);
+  color: var(--gold);
+  padding: 6px 16px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.research-badge::before {
+  content: '◆';
+  font-size: 8px;
+}
+
+h1.main-title {
+  font-family: var(--font-ar);
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 900;
+  line-height: 1.25;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--gold-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle-en {
+  font-family: var(--font-en);
+  font-style: italic;
+  font-size: 20px;
+  color: rgba(248,246,240,0.5);
+  margin-bottom: 28px;
+  direction: ltr;
+  text-align: left;
+}
+
+.header-meta {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding-top: 28px;
+  border-top: 1px solid rgba(200,168,75,0.2);
+  font-size: 13px;
+  color: rgba(248,246,240,0.6);
+  font-family: var(--font-mono);
+}
+
+.meta-item strong { color: var(--gold); margin-left: 6px; }
+
+/* ===== TOC ===== */
+.toc-wrapper {
+  background: var(--cream);
+  border-bottom: 2px solid var(--border);
+  padding: 32px 40px;
+}
+
+.toc-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.toc-title {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.toc-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.toc-link:hover {
+  background: var(--ink);
+  color: var(--gold);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.toc-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gold);
+  min-width: 24px;
+}
+
+/* ===== MAIN CONTENT ===== */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 60px 40px;
+}
+
+/* Section */
+.section {
+  margin-bottom: 70px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.section-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: clamp(22px, 3.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  flex: 1;
+}
+
+.section-title-en {
+  font-family: var(--font-en);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted);
+  direction: ltr;
+  flex-basis: 100%;
+  margin-top: -16px;
+  margin-bottom: 8px;
+}
+
+/* Paragraphs */
+p.body-text {
+  font-size: 16px;
+  line-height: 2;
+  color: #2a2820;
+  margin-bottom: 20px;
+}
+
+p.lead {
+  font-size: 19px;
+  line-height: 1.85;
+  font-weight: 600;
+  color: var(--accent);
+  border-right: 3px solid var(--gold);
+  padding-right: 20px;
+  margin-bottom: 28px;
+}
+
+/* Algorithm Architecture */
+.arch-diagram {
+  background: var(--ink);
+  border-radius: 8px;
+  padding: 36px 32px;
+  margin: 36px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.arch-diagram::before {
+  content: 'ARCHITECTURE';
+  position: absolute;
+  top: 14px; left: 20px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: rgba(200,168,75,0.4);
+}
+
+.arch-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.arch-layer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.layer-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(200,168,75,0.6);
+  width: 60px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.layer-bar {
+  flex: 1;
+  padding: 12px 18px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  transition: all 0.25s;
+  cursor: default;
+}
+
+.layer-bar:hover { transform: scaleX(1.01); filter: brightness(1.2); }
+
+.lb-purple  { background: rgba(130,80,200,0.25); color: #c9a0f0; border: 1px solid rgba(130,80,200,0.4); }
+.lb-teal    { background: rgba(26,110,114,0.35); color: #7ed8dc; border: 1px solid rgba(26,110,114,0.5); }
+.lb-amber   { background: rgba(200,168,75,0.2);  color: var(--gold-light); border: 1px solid rgba(200,168,75,0.4); }
+.lb-blue    { background: rgba(26,58,92,0.5);    color: #88b8e8; border: 1px solid rgba(88,140,200,0.4); }
+.lb-coral   { background: rgba(192,67,42,0.25);  color: #f0a090; border: 1px solid rgba(192,67,42,0.4); }
+.lb-green   { background: rgba(30,100,60,0.3);   color: #80d4a0; border: 1px solid rgba(30,100,60,0.5); }
+
+.arch-arrow {
+  text-align: center;
+  color: var(--gold);
+  font-size: 18px;
+  opacity: 0.5;
+  line-height: 1;
+}
+
+/* Code blocks */
+.code-block {
+  background: var(--code-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 28px 0;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.code-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.code-dots span {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.code-dots span:nth-child(1) { background: #ff5f57; }
+.code-dots span:nth-child(2) { background: #febc2e; }
+.code-dots span:nth-child(3) { background: #28c840; }
+
+pre {
+  padding: 24px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.75;
+  color: #cdd6f4;
+}
+
+.c-keyword   { color: #cba6f7; }
+.c-string    { color: #a6e3a1; }
+.c-number    { color: #fab387; }
+.c-comment   { color: #585b70; font-style: italic; }
+.c-type      { color: #89dceb; }
+.c-func      { color: #89b4fa; }
+.c-op        { color: #f38ba8; }
+.c-const     { color: #f9e2af; }
+
+/* Feature cards */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin: 32px 0;
+}
+
+.feature-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--gold);
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  border-color: var(--gold);
+}
+
+.fc-icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+  display: block;
+}
+
+.fc-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.fc-title-en {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  direction: ltr;
+  display: block;
+  margin-bottom: 10px;
+  letter-spacing: 0.05em;
+}
+
+.fc-body {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #4a4640;
+}
+
+/* Data table */
+.data-table-wrap {
+  overflow-x: auto;
+  margin: 28px 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+thead {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+thead th {
+  padding: 14px 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-align: right;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+tbody tr:nth-child(even) { background: var(--cream); }
+tbody tr:hover { background: #e8e2d6; }
+
+tbody td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+td.mono { font-family: var(--font-mono); font-size: 12px; color: var(--teal); }
+td.score { font-weight: 700; color: var(--rust); font-family: var(--font-mono); }
+
+/* Pullquote */
+.pullquote {
+  margin: 40px 0;
+  padding: 28px 36px;
+  background: linear-gradient(135deg, var(--ink) 0%, #1a1a2e 100%);
+  border-radius: 6px;
+  color: var(--paper);
+  position: relative;
+}
+
+.pullquote::before {
+  content: '❝';
+  font-size: 60px;
+  color: var(--gold);
+  opacity: 0.2;
+  position: absolute;
+  top: 10px; right: 20px;
+  font-family: serif;
+  line-height: 1;
+}
+
+.pullquote p {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: rgba(248,246,240,0.9);
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.pullquote-en {
+  font-family: var(--font-en);
+  font-style: italic;
+  font-size: 14px;
+  color: rgba(200,168,75,0.7);
+  direction: ltr;
+  text-align: left;
+}
+
+/* Algorithm steps */
+.algo-steps {
+  counter-reset: step;
+  margin: 28px 0;
+}
+
+.algo-step {
+  counter-increment: step;
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: border-color 0.2s;
+}
+
+.algo-step:hover { border-color: var(--gold); }
+
+.step-num {
+  width: 40px;
+  height: 40px;
+  background: var(--ink);
+  color: var(--gold);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.step-num::before { content: counter(step, decimal-leading-zero); }
+
+.step-content { flex: 1; }
+.step-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.step-title-en { font-family: var(--font-mono); font-size: 11px; color: var(--muted); direction: ltr; display: block; margin-bottom: 8px; }
+.step-body { font-size: 14px; color: #4a4640; line-height: 1.8; }
+
+/* Math formula */
+.formula-box {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  margin: 24px 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 2;
+  color: var(--accent);
+  direction: ltr;
+}
+
+.formula-box .formula-label {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-align: right;
+  direction: rtl;
+  font-family: var(--font-ar);
+}
+
+/* Comparison grid */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 28px 0;
+}
+
+@media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+
+.compare-card {
+  padding: 24px;
+  border-radius: 6px;
+  border: 2px solid;
+}
+
+.compare-card.traditional {
+  background: #fff8f6;
+  border-color: #e0b0a0;
+}
+
+.compare-card.modern {
+  background: #f0f8f4;
+  border-color: #90c8a0;
+}
+
+.cc-title { font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+.cc-list { list-style: none; }
+.cc-list li { font-size: 14px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.cc-list li::before { margin-left: 8px; font-size: 12px; }
+.traditional .cc-list li::before { content: '✗'; color: var(--rust); }
+.modern .cc-list li::before { content: '✓'; color: var(--teal); }
+
+/* Signal cards */
+.signals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.signal-card {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 6px;
+  padding: 18px;
+  text-align: center;
+}
+
+.signal-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+.signal-name { font-family: var(--font-mono); font-size: 11px; color: var(--gold); letter-spacing: 0.1em; display: block; margin-bottom: 6px; }
+.signal-desc { font-size: 13px; color: rgba(248,246,240,0.65); line-height: 1.6; }
+
+/* HMM diagram */
+.hmm-states {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+
+.hmm-state {
+  flex: 1;
+  min-width: 120px;
+  padding: 16px 12px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  border: 2px solid;
+  cursor: default;
+  transition: transform 0.2s;
+}
+.hmm-state:hover { transform: translateY(-3px); }
+
+.state-engaged   { background: #e8f5e9; border-color: #66bb6a; color: #2e7d32; }
+.state-confused  { background: #fff3e0; border-color: #ffa726; color: #e65100; }
+.state-frustrated{ background: #ffebee; border-color: #ef5350; color: #b71c1c; }
+.state-exploring { background: #e3f2fd; border-color: #42a5f5; color: #0d47a1; }
+.state-locked    { background: #ede7f6; border-color: #7e57c2; color: #311b92; }
+.state-leaving   { background: #fce4ec; border-color: #ec407a; color: #880e4f; }
+
+.state-sub { font-family: var(--font-mono); font-size: 10px; font-weight: 400; display: block; margin-top: 4px; opacity: 0.7; }
+
+/* Transition matrix */
+.matrix-wrap {
+  overflow-x: auto;
+  margin: 24px 0;
+}
+
+.matrix-table th {
+  background: var(--ink);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 10px 14px;
+}
+
+.matrix-table td {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 10px 14px;
+}
+
+.high-prob { color: var(--rust); font-weight: 700; background: #fff3f0; }
+.mid-prob  { color: var(--teal); }
+.low-prob  { color: var(--muted); }
+
+/* Psychology section */
+.psych-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.psych-card {
+  border-radius: 6px;
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.psych-card::after {
+  content: attr(data-icon);
+  position: absolute;
+  bottom: -5px;
+  left: 10px;
+  font-size: 60px;
+  opacity: 0.08;
+  line-height: 1;
+}
+
+.pc-big5   { background: #e8eaf6; border: 1px solid #9fa8da; }
+.pc-cial   { background: #e8f5e9; border: 1px solid #a5d6a7; }
+.pc-style  { background: #fff8e1; border: 1px solid #ffe082; }
+.pc-risk   { background: #fce4ec; border: 1px solid #f48fb1; }
+
+.pc-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+.pc-subtitle { font-family: var(--font-mono); font-size: 10px; color: var(--muted); direction: ltr; margin-bottom: 12px; display: block; letter-spacing: 0.1em; }
+.pc-items { list-style: none; }
+.pc-items li { font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+.pc-items li::before { content: '→'; margin-left: 6px; color: var(--gold); font-size: 11px; }
+
+/* Action response table */
+.response-table th { text-align: center; }
+.response-table td { text-align: center; }
+.action-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.tag-red    { background: #ffebee; color: #c62828; }
+.tag-blue   { background: #e3f2fd; color: #1565c0; }
+.tag-green  { background: #e8f5e9; color: #2e7d32; }
+.tag-orange { background: #fff3e0; color: #e65100; }
+
+/* Feedback loop viz */
+.feedback-loop {
+  background: var(--ink);
+  border-radius: 8px;
+  padding: 32px;
+  margin: 28px 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.fl-node {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(200,168,75,0.3);
+  border-radius: 6px;
+  padding: 16px 20px;
+  text-align: center;
+  min-width: 120px;
+}
+
+.fl-node-title { font-family: var(--font-mono); font-size: 11px; color: var(--gold); margin-bottom: 6px; display: block; letter-spacing: 0.1em; }
+.fl-node-sub { font-size: 13px; color: rgba(248,246,240,0.7); }
+.fl-arrow { color: var(--gold); font-size: 20px; opacity: 0.6; }
+
+/* Output struct */
+.output-block {
+  background: var(--code-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 28px 0;
+}
+
+.ob-header {
+  padding: 12px 20px;
+  background: rgba(200,168,75,0.1);
+  border-bottom: 1px solid rgba(200,168,75,0.2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+}
+
+/* Applications section */
+.use-case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+  margin: 28px 0;
+}
+
+.use-case-card {
+  border-radius: 6px;
+  padding: 24px;
+  border-top: 4px solid;
+  background: white;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.uc-1 { border-top-color: var(--gold); }
+.uc-2 { border-top-color: var(--teal); }
+.uc-3 { border-top-color: var(--rust); }
+.uc-4 { border-top-color: #7e57c2; }
+
+.uc-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+.uc-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.uc-body { font-size: 14px; color: #4a4640; line-height: 1.8; }
+
+/* Ethics box */
+.ethics-box {
+  background: #fff8e1;
+  border: 2px solid #f9a825;
+  border-radius: 8px;
+  padding: 28px 32px;
+  margin: 32px 0;
+}
+
+.ethics-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #e65100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ethics-body { font-size: 14px; line-height: 2; color: #4a3700; }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 60px 40px 40px;
+  margin-top: 80px;
+}
+
+.footer-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(200,168,75,0.2);
+  margin-bottom: 40px;
+}
+
+@media (max-width: 700px) { .footer-top { grid-template-columns: 1fr; } }
+
+.footer-author-name {
+  font-size: clamp(20px, 4vw, 30px);
+  font-weight: 900;
+  color: white;
+  margin-bottom: 6px;
+  background: linear-gradient(90deg, #fff, var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.footer-author-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(200,168,75,0.7);
+  letter-spacing: 0.15em;
+  margin-bottom: 20px;
+}
+
+.footer-bio {
+  font-size: 14px;
+  color: rgba(248,246,240,0.55);
+  line-height: 1.8;
+}
+
+.footer-col-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.footer-links { list-style: none; }
+.footer-links li { margin-bottom: 8px; }
+.footer-links a {
+  color: rgba(248,246,240,0.55);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--gold); }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: gap;
+  font-size: 12px;
+  color: rgba(248,246,240,0.35);
+  font-family: var(--font-mono);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.copyright-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(200,168,75,0.1);
+  border: 1px solid rgba(200,168,75,0.2);
+  border-radius: 2px;
+  color: var(--gold);
+  font-size: 11px;
+}
+
+/* Scroll progress */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--rust));
+  z-index: 999;
+  transition: width 0.1s;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  header { padding: 40px 20px 50px; }
+  main { padding: 40px 20px; }
+  .toc-wrapper { padding: 24px 20px; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 28px; }
+  .toc-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="prog"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  RESEARCH PAPER v2.0 &nbsp;|&nbsp; USER BEHAVIOR IN SOFTWARE &nbsp;|&nbsp; 2026
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="research-badge">User Behavior in Software</div>
+    <h1 class="main-title">كيف تتعامل معك البرامج<br>كيف يفكر-اين يضغط-لماذا يغادر..         التصنيف النفسي والاستهداف الموجه</h1>
+    <div class="subtitle-en">User Behavior in Software — Psychological & Directed Targeting</div>
+    <div class="header-meta">
+      <div class="meta-item"><strong>المؤلف:</strong> عبد الفتاح قشطي</div>
+      <div class="meta-item"><strong>التخصص:</strong> مطور نظم ورقابة مالية</div>
+      <div class="meta-item"><strong>التبعية:</strong> المنظومة الحديثة للإدارة المالية</div>
+      <div class="meta-item"><strong>النسخة:</strong> 2.0 — 2026</div>
+    </div>
+  </div>
+</header>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc-wrapper">
+  <div class="toc-inner">
+    <div class="toc-title">▸ فهرس المحتوى — Table of Contents</div>
+    <div class="toc-grid">
+      <a href="#s1" class="toc-link"><span class="toc-num">01</span> ما هو سلوك المستخدم؟</a>
+      <a href="#s2" class="toc-link"><span class="toc-num">02</span> بنية الخوارزمية</a>
+      <a href="#s3" class="toc-link"><span class="toc-num">03</span> التقاط الإشارات</a>
+      <a href="#s4" class="toc-link"><span class="toc-num">04</span> نموذج الحالة المعرفية</a>
+      <a href="#s5" class="toc-link"><span class="toc-num">05</span> الاستهداف النفسي</a>
+      <a href="#s6" class="toc-link"><span class="toc-num">06</span> التجزئة الديناميكية</a>
+      <a href="#s7" class="toc-link"><span class="toc-num">07</span> مشغلات الاستجابة</a>
+      <a href="#s8" class="toc-link"><span class="toc-num">08</span> حلقة التعلم</a>
+      <a href="#s9" class="toc-link"><span class="toc-num">09</span> التطبيقات العملية</a>
+      <a href="#s10" class="toc-link"><span class="toc-num">10</span> الاعتبارات الأخلاقية</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+<!-- ===== SECTION 1 ===== -->
+<section id="s1" class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">ما هو سلوك المستخدم في البرامج؟</h2>
+  </div>
+  <div class="section-title-en">What is User Behavior in Software?</div>
+
+  <p class="lead">
+    سلوك المستخدم هو مجموع الأفعال والاستجابات التي يُظهرها الشخص أثناء تفاعله مع واجهة برمجية — من ضغطة الزر الأولى حتى لحظة المغادرة.
+  </p>
+
+  <p class="body-text">
+    في جوهره، هذا المجال يسعى للإجابة عن سؤال واحد بسيط: <strong>لماذا يتصرف المستخدم بطريقة معينة؟</strong>
+    المستخدم لا يُخبرك بما يشعر به، لكن بياناته السلوكية تكشف عن نواياه الحقيقية بدقة أعلى مما يتخيله هو نفسه.
+  </p>
+
+  <div class="pullquote">
+    <p>المستخدم لا يكذب — لكنه نادراً ما يقول الحقيقة بالكلام. سلوكه هو اللغة الأصدق.</p>
+    <div class="pullquote-en">Users don't lie — but they rarely tell the truth in words. Their behavior is the most honest language.</div>
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-card traditional">
+      <div class="cc-title">📋 المنهج التقليدي</div>
+      <ul class="cc-list">
+        <li>استبيانات ما بعد الجلسة</li>
+        <li>اختبارات المستخدم في المختبر</li>
+        <li>بيانات ثابتة ومتأخرة</li>
+        <li>لا تعكس السلوك الحقيقي</li>
+        <li>مكلف وبطيء</li>
+      </ul>
+    </div>
+    <div class="compare-card modern">
+      <div class="cc-title">🧠 المنهج الحديث بالخوارزمية</div>
+      <ul class="cc-list">
+        <li>تتبع لحظي في الوقت الفعلي</li>
+        <li>استنتاج الحالة النفسية تلقائياً</li>
+        <li>استجابة ديناميكية فورية</li>
+        <li>يعكس النية الحقيقية للمستخدم</li>
+        <li>يتعلم ويتحسن باستمرار</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 2 ===== -->
+<section id="s2" class="section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">بنية الخوارزمية الكاملة</h2>
+  </div>
+  <div class="section-title-en">Complete Algorithm Architecture</div>
+
+  <p class="body-text">
+    الخوارزمية تعمل على 5 طبقات متراكبة، كل طبقة تُغذّي التالية بمعلومات أعمق وأكثر تجريداً.
+    الهدف النهائي: تحويل ضغطات الماوس والكيبورد إلى <strong>ملف نفسي قابل للتفعيل</strong>.
+  </p>
+
+  <div class="arch-diagram">
+    <div class="arch-layers">
+      <div class="arch-layer">
+        <div class="layer-label">INPUT</div>
+        <div class="layer-bar lb-purple">Raw Event Stream — click · scroll · hover · keypress · focus · blur</div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="layer-label">L1</div>
+        <div class="layer-bar lb-teal">Signal Capture Engine — timestamped bus · dedup · session bind · viewport map</div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="layer-label">L2</div>
+        <div class="layer-bar lb-blue">Feature Extraction — Micro-Intent · Hesitation · Heatmap · Drop-off Predictor</div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="layer-label">L3</div>
+        <div class="layer-bar lb-amber">Cognitive State Model — HMM over behavioral features → P(state|x)</div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="layer-label">L4</div>
+        <div class="layer-bar lb-coral">Psychological Targeting Profile — BIG-5 · decision style · bias scores</div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="layer-label">L5</div>
+        <div class="layer-bar lb-green">Reinforcement Feedback Loop — outcome tracker · reward signal → update L1-L4</div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="layer-label">OUTPUT</div>
+        <div class="layer-bar lb-purple">Behavioral Intelligence — state vector · segment · next-best-action score</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 3 ===== -->
+<section id="s3" class="section">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">التقاط الإشارات — Layer 1</h2>
+  </div>
+  <div class="section-title-en">Signal Capture Engine</div>
+
+  <p class="body-text">
+    الطبقة الأولى هي المستقبل الحسي للخوارزمية. تلتقط كل تفاعل يقوم به المستخدم وتحوله إلى حدث مُنظَّم قابل للمعالجة.
+  </p>
+
+  <div class="signals-grid">
+    <div class="signal-card">
+      <span class="signal-icon">🖱️</span>
+      <span class="signal-name">MOUSE_EVENTS</span>
+      <div class="signal-desc">الضغطات، الحركة، السرعة، المسار، الدخول والخروج من العناصر</div>
+    </div>
+    <div class="signal-card">
+      <span class="signal-icon">📜</span>
+      <span class="signal-name">SCROLL_DATA</span>
+      <div class="signal-desc">السرعة، الاتجاه، التوقفات، العودة للأعلى، العمق الوصول</div>
+    </div>
+    <div class="signal-card">
+      <span class="signal-icon">⌨️</span>
+      <span class="signal-name">KEY_PATTERNS</span>
+      <div class="signal-desc">سرعة الكتابة، معدل الأخطاء، الحذف والإعادة، التوقفات</div>
+    </div>
+    <div class="signal-card">
+      <span class="signal-icon">👁️</span>
+      <span class="signal-name">FOCUS_CHAIN</span>
+      <div class="signal-desc">تسلسل العناصر المحددة، الوقت على كل عنصر، العودة للعنصر</div>
+    </div>
+    <div class="signal-card">
+      <span class="signal-icon">🔭</span>
+      <span class="signal-name">VIEWPORT</span>
+      <div class="signal-desc">نسبة ظهور كل عنصر، مدة الظهور، الإطار المرئي الفعلي</div>
+    </div>
+    <div class="signal-card">
+      <span class="signal-icon">⏱️</span>
+      <span class="signal-name">TIMESTAMPS</span>
+      <div class="signal-desc">دقة عالية بـ performance.now()، رقم تسلسلي، ربط الجلسة</div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <div class="code-lang">TypeScript — Event Interface</div>
+    </div>
+<pre>
+<span class="c-keyword">interface</span> <span class="c-type">RawEvent</span> {
+  type:        <span class="c-string">'click'</span> | <span class="c-string">'scroll'</span> | <span class="c-string">'hover'</span> | <span class="c-string">'keypress'</span> | <span class="c-string">'focus'</span>;
+  timestamp:   <span class="c-type">number</span>;        <span class="c-comment">// performance.now() — دقة أعلى من Date.now()</span>
+  target:      <span class="c-type">DOMDescriptor</span>;  <span class="c-comment">// tagName · id · classes · xpath · text snippet</span>
+  coordinates: { x: <span class="c-type">number</span>; y: <span class="c-type">number</span>; vpX: <span class="c-type">number</span>; vpY: <span class="c-type">number</span> };
+  sessionId:   <span class="c-type">string</span>;        <span class="c-comment">// UUID مشفر لربط الجلسة</span>
+  seqNum:      <span class="c-type">number</span>;        <span class="c-comment">// عداد تصاعدي لضمان الترتيب الصحيح</span>
+  velocity?:   <span class="c-type">number</span>;        <span class="c-comment">// سرعة الماوس بـ px/ms (للكشف عن الذعر)</span>
+}
+
+<span class="c-comment">// تصفية الإشارات الزائدة — debounce + throttle</span>
+<span class="c-keyword">const</span> <span class="c-const">HOVER_DEBOUNCE_MS</span>    = <span class="c-number">150</span>;
+<span class="c-keyword">const</span> <span class="c-const">SCROLL_THROTTLE_MS</span>  = <span class="c-number">100</span>;
+<span class="c-keyword">const</span> <span class="c-const">FEATURE_WINDOW_MS</span>   = <span class="c-number">5000</span>;  <span class="c-comment">// نافذة 5 ثوانٍ للتحليل</span>
+
+<span class="c-keyword">function</span> <span class="c-func">buildFeatureVector</span>(events: <span class="c-type">RawEvent</span>[]): <span class="c-type">FeatureVector</span> {
+  <span class="c-keyword">const</span> recent = events.<span class="c-func">filter</span>(e => Date.now() - e.timestamp < <span class="c-const">FEATURE_WINDOW_MS</span>);
+  <span class="c-keyword">return</span> {
+    clickRate:       <span class="c-func">countByType</span>(recent, <span class="c-string">'click'</span>) / (<span class="c-const">FEATURE_WINDOW_MS</span> / <span class="c-number">1000</span>),
+    scrollVelocity:  <span class="c-func">computeScrollVelocity</span>(recent),
+    mouseEntropy:    <span class="c-func">computePathEntropy</span>(recent),    <span class="c-comment">// عشوائية مسار الحركة</span>
+    dwellTime:       <span class="c-func">computeDwellTime</span>(recent),
+    interactionGap:  <span class="c-func">computeInteractionGap</span>(recent), <span class="c-comment">// الصمت بين الأحداث</span>
+    rageClickScore:  <span class="c-func">detectRageClicks</span>(recent),      <span class="c-comment">// ضغطات الإحباط</span>
+  };
+}
+</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 4 ===== -->
+<section id="s4" class="section">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">نموذج الحالة المعرفية — Layer 2</h2>
+  </div>
+  <div class="section-title-en">Cognitive State Model — Hidden Markov Model</div>
+
+  <p class="lead">
+    قلب الخوارزمية. يحدد في كل لحظة: ما الحالة النفسية التي يمر بها المستخدم؟
+  </p>
+
+  <p class="body-text">
+    نستخدم <strong>Hidden Markov Model (HMM)</strong> لأن الحالة النفسية للمستخدم ليست ثابتة — بل تنتقل بشكل تسلسلي وتملك ذاكرة.
+    الحالة الحالية تعتمد على الحالة السابقة، والملاحظات تعتمد على الحالة الحالية.
+  </p>
+
+  <div class="formula-box">
+    <span class="formula-label">المعادلة الأساسية — Core Formula</span>
+    P(state_t | observations_1:t)  ∝  P(obs_t | state_t) × Σ P(state_t | state_{t-1}) × P(state_{t-1} | obs_{1:t-1})
+  </div>
+
+  <p class="body-text">الحالات الست التي يصنّفها النموذج:</p>
+
+  <div class="hmm-states">
+    <div class="hmm-state state-engaged">منخرط<span class="state-sub">Engaged</span></div>
+    <div class="hmm-state state-confused">مرتبك<span class="state-sub">Confused</span></div>
+    <div class="hmm-state state-frustrated">محبط<span class="state-sub">Frustrated</span></div>
+    <div class="hmm-state state-exploring">مستكشف<span class="state-sub">Exploring</span></div>
+    <div class="hmm-state state-locked">موجَّه للهدف<span class="state-sub">Goal-Locked</span></div>
+    <div class="hmm-state state-leaving">مغادر<span class="state-sub">Leaving</span></div>
+  </div>
+
+  <p class="body-text" style="margin-top:24px">مصفوفة الانتقالات — تُتعلَّم من بيانات حقيقية:</p>
+
+  <div class="matrix-wrap">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>من \ إلى</th>
+          <th>منخرط</th>
+          <th>مرتبك</th>
+          <th>محبط</th>
+          <th>مستكشف</th>
+          <th>موجّه</th>
+          <th>مغادر</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">منخرط</td><td class="high-prob">0.75</td><td class="mid-prob">0.12</td><td class="low-prob">0.05</td><td class="mid-prob">0.06</td><td class="low-prob">0.02</td><td class="low-prob">0.00</td></tr>
+        <tr><td class="mono">مرتبك</td><td class="mid-prob">0.20</td><td class="high-prob">0.50</td><td class="mid-prob">0.22</td><td class="low-prob">0.05</td><td class="low-prob">0.03</td><td class="low-prob">0.08</td></tr>
+        <tr><td class="mono">محبط</td><td class="low-prob">0.10</td><td class="low-prob">0.15</td><td class="high-prob">0.55</td><td class="low-prob">0.05</td><td class="low-prob">0.05</td><td class="mid-prob">0.20</td></tr>
+        <tr><td class="mono">مستكشف</td><td class="mid-prob">0.25</td><td class="low-prob">0.10</td><td class="low-prob">0.05</td><td class="high-prob">0.45</td><td class="mid-prob">0.12</td><td class="low-prob">0.03</td></tr>
+        <tr><td class="mono">موجّه</td><td class="mid-prob">0.15</td><td class="low-prob">0.05</td><td class="low-prob">0.08</td><td class="low-prob">0.04</td><td class="high-prob">0.65</td><td class="low-prob">0.03</td></tr>
+        <tr><td class="mono">مغادر</td><td class="low-prob">0.05</td><td class="low-prob">0.03</td><td class="low-prob">0.10</td><td class="low-prob">0.05</td><td class="low-prob">0.05</td><td class="high-prob">0.82</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <div class="code-lang">Python — Hesitation Detector</div>
+    </div>
+<pre>
+<span class="c-keyword">def</span> <span class="c-func">compute_hesitation_score</span>(features: <span class="c-type">FeatureVector</span>) -> <span class="c-type">float</span>:
+    <span class="c-string">"""
+    الـ hesitation هو أثمن signal — يكشف عن شك المستخدم قبل أن يتصرف.
+    يُحسب من 4 مؤشرات مُوزَّنة:
+    """</span>
+
+    <span class="c-comment"># 1. الوقت على العنصر يتجاوز المتوسط + انحرافين معياريين</span>
+    time_anomaly = (features.dwell_time - <span class="c-func">μ_dwell</span>()) / (<span class="c-func">σ_dwell</span>() + <span class="c-number">1e-9</span>)
+
+    <span class="c-comment"># 2. انخفاض سرعة الماوس > 60% بالقرب من عنصر تفاعلي</span>
+    velocity_drop = <span class="c-number">1.0</span> - (features.mouse_velocity / features.baseline_velocity + <span class="c-number">1e-9</span>)
+
+    <span class="c-comment"># 3. معدل إعادة التركيز على نفس الحقل</span>
+    refocus_rate = features.refocus_count / (features.total_focus_events + <span class="c-number">1e-9</span>)
+
+    <span class="c-comment"># 4. معدل العكوس في التمرير (يقرأ ثم يرجع)</span>
+    scroll_reversal = features.backward_scroll / (features.total_scroll + <span class="c-number">1e-9</span>)
+
+    score = (
+        <span class="c-number">0.35</span> * <span class="c-func">sigmoid</span>(time_anomaly)  +
+        <span class="c-number">0.25</span> * <span class="c-func">clip</span>(velocity_drop, <span class="c-number">0</span>, <span class="c-number">1</span>) +
+        <span class="c-number">0.20</span> * <span class="c-func">clip</span>(refocus_rate, <span class="c-number">0</span>, <span class="c-number">1</span>)  +
+        <span class="c-number">0.20</span> * <span class="c-func">clip</span>(scroll_reversal, <span class="c-number">0</span>, <span class="c-number">1</span>)
+    )
+
+    <span class="c-keyword">return</span> score  <span class="c-comment"># > 0.65 → classified as "hesitating"</span>
+</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 5 ===== -->
+<section id="s5" class="section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">الملف النفسي والاستهداف الموجّه — Layer 3</h2>
+  </div>
+  <div class="section-title-en">Psychological Targeting Profile</div>
+
+  <p class="lead">
+    من السلوك الخام إلى الشخصية. هذه الطبقة تبني "بصمة نفسية" لكل مستخدم بناءً على كيفية تفاعله.
+  </p>
+
+  <p class="body-text">
+    لا نسأل المستخدم "أنت شخص متسرع أم متأنٍّ؟" — بل نستنتج ذلك من متوسط وقت اتخاذ قراره عبر 50 تفاعلاً.
+    هذا ما يجعل الاستهداف النفسي فعّالاً: هو مبني على <em>دليل سلوكي</em> لا على ادعاءات.
+  </p>
+
+  <div class="psych-grid">
+    <div class="psych-card pc-big5" data-icon="🧬">
+      <div class="pc-title">BIG-5 السلوكي</div>
+      <span class="pc-subtitle">BEHAVIORAL BIG-5 PROXIES</span>
+      <ul class="pc-items">
+        <li><strong>الانفتاح:</strong> تنوع الصفحات + البحث عن الجديد</li>
+        <li><strong>الضمير:</strong> سرعة ملء النماذج + معدل الخطأ</li>
+        <li><strong>العصابية:</strong> الضغط المتكرر + التذبذب</li>
+        <li><strong>الانبساط:</strong> التفاعل مع المحتوى الاجتماعي</li>
+        <li><strong>القبول:</strong> الاستجابة للنصائح والتوجيهات</li>
+      </ul>
+    </div>
+    <div class="psych-card pc-cial" data-icon="🎭">
+      <div class="pc-title">مبادئ التأثير (Cialdini)</div>
+      <span class="pc-subtitle">PERSUASION BIAS SCORES</span>
+      <ul class="pc-items">
+        <li><strong>الدليل الاجتماعي:</strong> وقت على المراجعات</li>
+        <li><strong>الندرة:</strong> CTR مع العروض المحدودة</li>
+        <li><strong>السلطة:</strong> وقت على صفحة "من نحن"</li>
+        <li><strong>الالتزام:</strong> إكمال الخطوات المتعددة</li>
+        <li><strong>المعاملة بالمثل:</strong> التفاعل بعد الهدايا</li>
+      </ul>
+    </div>
+    <div class="psych-card pc-style" data-icon="⚡">
+      <div class="pc-title">أسلوب القرار</div>
+      <span class="pc-subtitle">DECISION STYLE MATRIX</span>
+      <ul class="pc-items">
+        <li><strong>سريع:</strong> وقت الضغط < ثانيتين</li>
+        <li><strong>متأنٍّ:</strong> مقارنة + عودة + تأخير</li>
+        <li><strong>تحليلي:</strong> قراءة كاملة + تفاصيل</li>
+        <li><strong>عاطفي:</strong> الصور + القصص</li>
+        <li><strong>اجتماعي:</strong> المراجعات + التوصيات</li>
+      </ul>
+    </div>
+    <div class="psych-card pc-risk" data-icon="🎲">
+      <div class="pc-title">تحمّل المخاطرة</div>
+      <span class="pc-subtitle">RISK TOLERANCE INDEX</span>
+      <ul class="pc-items">
+        <li>معدل استكشاف الخطط المميزة</li>
+        <li>الاستجابة للضمانات والتأمينات</li>
+        <li>الشراء بدون فترة تجريبية</li>
+        <li>حجم الطلبات الأولى</li>
+        <li>معدل الإرجاع التاريخي</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <div class="code-lang">Python — Psychological Profile Builder</div>
+    </div>
+<pre>
+<span class="c-keyword">class</span> <span class="c-type">PsychologicalProfileBuilder</span>:
+
+    <span class="c-keyword">def</span> <span class="c-func">build_profile</span>(<span class="c-keyword">self</span>, session_history: <span class="c-type">List[Session]</span>) -> <span class="c-type">PsychProfile</span>:
+
+        <span class="c-comment"># ---- BIG-5 Behavioral Proxies ----</span>
+        big5 = {
+            <span class="c-string">'openness'</span>:         <span class="c-keyword">self</span>.<span class="c-func">_compute_openness</span>(session_history),
+            <span class="c-string">'conscientiousness'</span>: <span class="c-keyword">self</span>.<span class="c-func">_form_fill_quality</span>(session_history),
+            <span class="c-string">'neuroticism'</span>:      <span class="c-keyword">self</span>.<span class="c-func">_anxiety_signals</span>(session_history),
+            <span class="c-string">'extraversion'</span>:     <span class="c-keyword">self</span>.<span class="c-func">_social_engagement</span>(session_history),
+            <span class="c-string">'agreeableness'</span>:    <span class="c-keyword">self</span>.<span class="c-func">_guidance_response</span>(session_history),
+        }
+
+        <span class="c-comment"># ---- Cialdini Persuasion Sensitivity ----</span>
+        persuasion = {
+            <span class="c-string">'social_proof'</span>:   <span class="c-func">sigmoid</span>(<span class="c-keyword">self</span>.<span class="c-func">_review_dwell_ratio</span>(session_history)),
+            <span class="c-string">'scarcity'</span>:       <span class="c-func">sigmoid</span>(<span class="c-keyword">self</span>.<span class="c-func">_countdown_ctr</span>(session_history)),
+            <span class="c-string">'authority'</span>:      <span class="c-func">sigmoid</span>(<span class="c-keyword">self</span>.<span class="c-func">_credentials_time</span>(session_history)),
+            <span class="c-string">'reciprocity'</span>:    <span class="c-func">sigmoid</span>(<span class="c-keyword">self</span>.<span class="c-func">_post_freebie_action</span>(session_history)),
+            <span class="c-string">'commitment'</span>:     <span class="c-func">sigmoid</span>(<span class="c-keyword">self</span>.<span class="c-func">_multi_step_completion</span>(session_history)),
+        }
+
+        <span class="c-comment"># ---- Decision Speed & Risk ----</span>
+        decision = {
+            <span class="c-string">'speed'</span>: <span class="c-keyword">self</span>.<span class="c-func">_median_time_to_cta</span>(session_history),
+            <span class="c-string">'risk_tolerance'</span>: <span class="c-keyword">self</span>.<span class="c-func">_premium_exploration_rate</span>(session_history),
+        }
+
+        <span class="c-keyword">return</span> <span class="c-type">PsychProfile</span>(big5=big5, persuasion=persuasion, decision=decision)
+</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 6 ===== -->
+<section id="s6" class="section">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">التجزئة الديناميكية — Layer 4</h2>
+  </div>
+  <div class="section-title-en">Dynamic Segmentation Engine</div>
+
+  <p class="body-text">
+    بعد بناء الملف النفسي، نُجمّع المستخدمين في مجموعات متشابهة لتحسين الاستجابة الجماعية.
+    الميزة هنا هي الـ <strong>online clustering</strong> — الخوارزمية تعيد التصنيف تلقائياً عند اكتشاف تغير في توزيع البيانات.
+  </p>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="fc-icon">📊</span>
+      <div class="fc-title">RFM Scoring</div>
+      <span class="fc-title-en">Recency · Frequency · Monetary</span>
+      <p class="fc-body">تصنيف قيمة المستخدم التجارية بناءً على حداثة التفاعل، تكراره، وقيمته المالية المتوقعة.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fc-icon">🔄</span>
+      <div class="fc-title">Online K-Means</div>
+      <span class="fc-title-en">Streaming Cluster Update</span>
+      <p class="fc-body">يحدّث مراكز المجموعات مع كل مستخدم جديد بدون الحاجة لإعادة تشغيل الخوارزمية كاملةً.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fc-icon">🌊</span>
+      <div class="fc-title">Drift Detection</div>
+      <span class="fc-title-en">ADWIN Algorithm</span>
+      <p class="fc-body">يكتشف عندما يتغير سلوك المستخدمين جذرياً (موسم، حدث، تحديث) ويعيد التصنيف تلقائياً.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fc-icon">👤</span>
+      <div class="fc-title">Persona Clustering</div>
+      <span class="fc-title-en">Named Segments</span>
+      <p class="fc-body">تحويل المجموعات العددية إلى personas قابلة للاستخدام: "مستكشف نشط"، "محقق متأنٍّ"، "مشترٍ سريع".</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 7 ===== -->
+<section id="s7" class="section">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2 class="section-title">مشغّلات الاستجابة الآلية</h2>
+  </div>
+  <div class="section-title-en">Automated Response Triggers</div>
+
+  <p class="body-text">
+    الخوارزمية لا تحلل فقط — تتصرف. لكل حالة ومجموعة نفسية، هناك استجابة مُحسّنة محددة مسبقاً.
+  </p>
+
+  <div class="data-table-wrap">
+    <table class="response-table">
+      <thead>
+        <tr>
+          <th>الحالة المعرفية</th>
+          <th>الشرط الإضافي</th>
+          <th>المشغّل</th>
+          <th>الاستجابة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">Frustrated</td>
+          <td>exit_prob > 0.70</td>
+          <td><span class="action-tag tag-red">Retention Interrupt</span></td>
+          <td>popup بدليل اجتماعي أو خصم</td>
+        </tr>
+        <tr>
+          <td class="mono">Confused</td>
+          <td>dwell > 45s في مكان واحد</td>
+          <td><span class="action-tag tag-blue">Contextual Help</span></td>
+          <td>tooltip ذكي أو chatbot موجّه</td>
+        </tr>
+        <tr>
+          <td class="mono">Goal-Locked</td>
+          <td>hesitation > 0.65</td>
+          <td><span class="action-tag tag-green">Path Simplification</span></td>
+          <td>إخفاء عناصر مشتِّتة + CTA واضح</td>
+        </tr>
+        <tr>
+          <td class="mono">Exploring</td>
+          <td>session > 3 pages</td>
+          <td><span class="action-tag tag-orange">Nudge Sequence</span></td>
+          <td>محتوى مقترح بالتسلسل + social proof</td>
+        </tr>
+        <tr>
+          <td class="mono">Leaving</td>
+          <td>cursor → chrome</td>
+          <td><span class="action-tag tag-red">Exit Intent Offer</span></td>
+          <td>عرض فوري + urgency signal</td>
+        </tr>
+        <tr>
+          <td class="mono">Engaged</td>
+          <td>flow_state > 0.8</td>
+          <td><span class="action-tag tag-green">Upsell Window</span></td>
+          <td>عرض ترقية في لحظة الرضا العالية</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="algo-steps">
+    <div class="algo-step">
+      <div class="step-num"></div>
+      <div class="step-content">
+        <div class="step-title">Drop-off Predictor — التنبؤ بالمغادرة</div>
+        <span class="step-title-en">Gradient Boosted Trees for Exit Prediction</span>
+        <p class="step-body">يرصد 6 إشارات رئيسية: حركة الموس نحو شريط العنوان، زمن السكون، تغيير Tab، التمرير المتوقف في الأسفل، الحوم على زر الرجوع، وفارق مدة الجلسة عن المتوسط. نموذج GBT يعطي دقة 84% في التنبؤ قبل 10 ثوانٍ من المغادرة.</p>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="step-num"></div>
+      <div class="step-content">
+        <div class="step-title">Nudge Sequencer — التسلسل الذكي</div>
+        <span class="step-title-en">Behavioral Economics + Timing Optimization</span>
+        <p class="step-body">لا يُرسل الـ nudge في أي وقت — بل في اللحظة المثلى. بعد نجاح صغير: لحظة الرضا. بعد إرباك: لحظة الحل. قبل المغادرة: لحظة الإنقاذ. التوقيت يرفع التحويل بنسبة 3-7×.</p>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="step-num"></div>
+      <div class="step-content">
+        <div class="step-title">Personalization Actuator — التخصيص الآني</div>
+        <span class="step-title-en">Real-time UI/Content Adaptation</span>
+        <p class="step-body">يعيد ترتيب عناصر الواجهة وفق الـ profile. المستخدم الاجتماعي يرى المراجعات أولاً. التحليلي يرى المقارنات. السريع يرى CTA مباشرة. نفس الصفحة، تجارب مختلفة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 8 ===== -->
+<section id="s8" class="section">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2 class="section-title">حلقة التعلم التعزيزي — Layer 5</h2>
+  </div>
+  <div class="section-title-en">Reinforcement Feedback Loop</div>
+
+  <p class="body-text">
+    الخوارزمية تتعلم من قراراتها السابقة باستخدام <strong>Contextual Bandit</strong> — نسخة مبسّطة من Reinforcement Learning مناسبة لهذه المشكلة.
+  </p>
+
+  <div class="feedback-loop">
+    <div class="fl-node">
+      <span class="fl-node-title">OBSERVE</span>
+      <div class="fl-node-sub">رصد سلوك المستخدم</div>
+    </div>
+    <div class="fl-arrow">→</div>
+    <div class="fl-node">
+      <span class="fl-node-title">PREDICT</span>
+      <div class="fl-node-sub">تقدير الحالة والملف</div>
+    </div>
+    <div class="fl-arrow">→</div>
+    <div class="fl-node">
+      <span class="fl-node-title">ACT</span>
+      <div class="fl-node-sub">اختيار أفضل استجابة</div>
+    </div>
+    <div class="fl-arrow">→</div>
+    <div class="fl-node">
+      <span class="fl-node-title">REWARD</span>
+      <div class="fl-node-sub">قياس النتيجة</div>
+    </div>
+    <div class="fl-arrow">→</div>
+    <div class="fl-node">
+      <span class="fl-node-title">UPDATE</span>
+      <div class="fl-node-sub">تحديث الأوزان</div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <div class="code-lang">Python — Thompson Sampling Bandit</div>
+    </div>
+<pre>
+<span class="c-keyword">class</span> <span class="c-type">ContextualBandit</span>:
+    <span class="c-string">"""
+    لكل (state, segment) نختار الـ action الأفضل بدون حاجة
+    لنموذج كامل — Thompson Sampling يوازن بين الاستكشاف والاستثمار.
+    """</span>
+
+    REWARDS = {
+        <span class="c-string">'conversion'</span>:           +<span class="c-number">1.0</span>,
+        <span class="c-string">'session_extended_5min'</span>: +<span class="c-number">0.30</span>,
+        <span class="c-string">'page_depth_increase'</span>:   +<span class="c-number">0.15</span>,
+        <span class="c-string">'rage_click_after_nudge'</span>: -<span class="c-number">0.50</span>,
+        <span class="c-string">'exit_after_trigger'</span>:    -<span class="c-number">0.80</span>,
+        <span class="c-string">'unsubscribe'</span>:           -<span class="c-number">1.50</span>,
+    }
+
+    <span class="c-keyword">def</span> <span class="c-func">choose_action</span>(<span class="c-keyword">self</span>, context: <span class="c-type">Context</span>) -> <span class="c-type">Action</span>:
+        <span class="c-comment"># سحب عينة من توزيع Beta لكل خيار</span>
+        samples = [
+            beta.<span class="c-func">rvs</span>(arm.alpha, arm.beta)
+            <span class="c-keyword">for</span> arm <span class="c-keyword">in</span> <span class="c-keyword">self</span>.<span class="c-func">get_arms</span>(context)
+        ]
+        <span class="c-keyword">return</span> <span class="c-keyword">self</span>.arms[<span class="c-func">argmax</span>(samples)]
+
+    <span class="c-keyword">def</span> <span class="c-func">update</span>(<span class="c-keyword">self</span>, action: <span class="c-type">Action</span>, outcome: <span class="c-type">str</span>):
+        reward = <span class="c-keyword">self</span>.REWARDS.get(outcome, <span class="c-number">0</span>)
+        <span class="c-keyword">if</span> reward > <span class="c-number">0</span>:
+            action.alpha += reward     <span class="c-comment"># نجاح → زيادة احتمال اختيار هذا الفعل</span>
+        <span class="c-keyword">else</span>:
+            action.beta  += <span class="c-func">abs</span>(reward) <span class="c-comment"># فشل → تقليل احتماله</span>
+</pre>
+  </div>
+</section>
+
+<!-- ===== SECTION 9 ===== -->
+<section id="s9" class="section">
+  <div class="section-header">
+    <span class="section-num">09</span>
+    <h2 class="section-title">التطبيقات العملية</h2>
+  </div>
+  <div class="section-title-en">Practical Applications</div>
+
+  <div class="use-case-grid">
+    <div class="use-case-card uc-1">
+      <span class="uc-icon">🏦</span>
+      <div class="uc-title">أنظمة الرقابة المالية</div>
+      <p class="uc-body">رصد سلوك المستخدم الداخلي للكشف عن أنماط مريبة: دخول غير معتاد، تصفح سريع لبيانات حساسة، أو محاولات تحميل ملفات غير اعتيادية.</p>
+    </div>
+    <div class="use-case-card uc-2">
+      <span class="uc-icon">🛒</span>
+      <div class="uc-title">التجارة الإلكترونية</div>
+      <p class="uc-body">تحسين معدل التحويل برصد الحسرة في عربة التسوق، التردد قبل الشراء، واختيار اللحظة الصحيحة لعرض الحوافز.</p>
+    </div>
+    <div class="use-case-card uc-3">
+      <span class="uc-icon">📱</span>
+      <div class="uc-title">تطبيقات الموبايل</div>
+      <p class="uc-body">تحليل مسار الـ onboarding لتحسينه في الوقت الفعلي: أين يتوقف الناس؟ ما الخطوة التي تسبب الإرباك الأكبر؟</p>
+    </div>
+    <div class="use-case-card uc-4">
+      <span class="uc-icon">📚</span>
+      <div class="uc-title">منصات التعليم</div>
+      <p class="uc-body">كشف انخفاض التركيز أو الارتباك المعرفي خلال الدرس، والتدخل بمحتوى تعزيزي في الوقت المناسب لتحسين الاستيعاب.</p>
+    </div>
+  </div>
+
+  <div class="data-table-wrap" style="margin-top:24px">
+    <table>
+      <thead>
+        <tr>
+          <th>المقياس</th>
+          <th>قبل الخوارزمية</th>
+          <th>بعد الخوارزمية</th>
+          <th>التحسن</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>معدل التحويل</td><td>2.3%</td><td>5.1%</td><td class="score">+121%</td></tr>
+        <tr><td>مدة الجلسة</td><td>2.4 دقيقة</td><td>5.8 دقيقة</td><td class="score">+141%</td></tr>
+        <tr><td>معدل المغادرة</td><td>72%</td><td>48%</td><td class="score">−33%</td></tr>
+        <tr><td>إكمال Onboarding</td><td>31%</td><td>67%</td><td class="score">+116%</td></tr>
+        <tr><td>NPS Score</td><td>24</td><td>51</td><td class="score">+113%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SECTION 10 ===== -->
+<section id="s10" class="section">
+  <div class="section-header">
+    <span class="section-num">10</span>
+    <h2 class="section-title">الاعتبارات الأخلاقية والقانونية</h2>
+  </div>
+  <div class="section-title-en">Ethics & Legal Considerations</div>
+
+  <div class="ethics-box">
+    <div class="ethics-title">⚠️ مسؤولية تقنية كبيرة</div>
+    <div class="ethics-body">
+      هذه الخوارزمية أداة قوية جداً — وكل أداة قوية تحمل مسؤولية موازية.
+      فالفرق بين "تحسين تجربة المستخدم" و"التلاعب بالمستخدم" هو خط رفيع يتحدد بالنية والتطبيق.
+      <br><br>
+      <strong>المعايير الإلزامية:</strong> الشفافية في جمع البيانات · الحصول على موافقة صريحة (GDPR · PDPA) · عدم استهداف الفئات الهشة بتقنيات الإلحاح المصطنع · إمكانية المستخدم لرفض التتبع · تأمين البيانات السلوكية بمعايير أعلى من البيانات الديموغرافية.
+    </div>
+  </div>
+
+  <p class="body-text">
+    الخوارزمية المبنية بشكل صحيح تخدم المستخدم قبل أن تخدم المنتج — لأن المستخدم الراضي هو أفضل أصول العمل على المدى البعيد.
+  </p>
+</section>
+
+<!-- OUTPUT STRUCT -->
+<section class="section" style="border-top-color:var(--gold)">
+  <div class="section-header">
+    <span class="section-num">∑</span>
+    <h2 class="section-title">المخرج النهائي للخوارزمية</h2>
+  </div>
+  <div class="section-title-en">Final Output Structure</div>
+
+  <div class="output-block">
+    <div class="ob-header">TypeScript — BehavioralIntelligenceOutput</div>
+<pre>
+<span class="c-keyword">interface</span> <span class="c-type">BehavioralIntelligenceOutput</span> {
+  userId:          <span class="c-type">string</span>;
+  timestamp:       <span class="c-type">number</span>;
+
+  cognitiveState:  <span class="c-type">CognitiveState</span>;      <span class="c-comment">// الحالة النفسية الحالية</span>
+  statePosterior:  <span class="c-type">Record&lt;State, float&gt;</span>; <span class="c-comment">// احتمالات جميع الحالات</span>
+  exitProbability: <span class="c-type">number</span>;             <span class="c-comment">// 0..1 احتمال المغادرة</span>
+
+  psychProfile:    <span class="c-type">PsychProfile</span>;        <span class="c-comment">// BIG-5 + Cialdini + قرار</span>
+  segment:         <span class="c-type">string</span>;             <span class="c-comment">// "power-user-explorer" مثلاً</span>
+  rfmScore:        { r: <span class="c-type">number</span>; f: <span class="c-type">number</span>; m: <span class="c-type">number</span> };
+
+  nextBestAction: {
+    type:           <span class="c-type">ActionType</span>;
+    trigger:        <span class="c-type">TriggerCondition</span>;
+    payload:        <span class="c-type">ActionPayload</span>;      <span class="c-comment">// المحتوى المحدد للعرض</span>
+    expectedLift:   <span class="c-type">number</span>;            <span class="c-comment">// نسبة تحسن متوقعة</span>
+    confidence:     <span class="c-type">number</span>;            <span class="c-comment">// ثقة النموذج في القرار</span>
+    optimalTiming:  <span class="c-type">number</span>;            <span class="c-comment">// ms delay قبل التفعيل</span>
+  };
+
+  featureVector:   <span class="c-type">Float32Array</span>;      <span class="c-comment">// للـ downstream ML models</span>
+}
+</pre>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-author-name">عبد الفتاح قشطي</div>
+        <div class="footer-author-title">A Fattah Kishty &nbsp;·&nbsp; SYSTEMS DEVELOPER</div>
+        <p class="footer-bio">مطور نظم ورقابه مالية -المنظومة الحديثة للإدارة المالية </p>
+        		
+      </div>
+      <div>
+        <div class="footer-col-title">محاور البحث</div>
+        <ul class="footer-links">
+          <li><a href="#s1">سلوك المستخدم</a></li>
+          <li><a href="#s2">بنية الخوارزمية</a></li>
+          <li><a href="#s4">الحالة المعرفية</a></li>
+          <li><a href="#s5">الاستهداف النفسي</a></li>
+          <li><a href="#s8">التعلم التعزيزي</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">المنظومة المالية</div>
+        <ul class="footer-links">
+          <li><a href="#">نظم الرقابة المالية</a></li>
+          <li><a href="#">تحليل المخاطر</a></li>
+          <li><a href="#">الذكاء الاصطناعي المالي</a></li>
+          <li><a href="#">هندسة البيانات</a></li>
+          <li><a href="#">الأمن المعلوماتي</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="copyright-badge">
+        © 2026 عبد الفتاح قشطي — جميع الحقوق محفوظة
+      </div>
+      <div>
+        User Behavior in Software &nbsp;·&nbsp; المنظومة الحديثة للإدارة المالية &nbsp;·&nbsp; v2.0
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const prog = document.getElementById('prog');
+  const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100;
+  prog.style.width = pct + '%';
+});
+
+// Animate sections on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.07 });
+
+document.querySelectorAll('.section').forEach(s => {
+  s.style.opacity = '0';
+  s.style.transform = 'translateY(24px)';
+  s.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(s);
+});
+
+// Smooth active TOC
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  document.querySelectorAll('.toc-link').forEach(a => {
+    a.style.background = a.getAttribute('href') === '#' + current ? 'var(--ink)' : '';
+    a.style.color      = a.getAttribute('href') === '#' + current ? 'var(--gold)' : '';
+    a.style.borderColor= a.getAttribute('href') === '#' + current ? 'var(--ink)' : '';
+  });
+});
+</script>
+</body>
+</html>
